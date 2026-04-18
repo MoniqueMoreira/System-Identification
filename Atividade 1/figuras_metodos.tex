@@ -1,0 +1,51 @@
+\documentclass{standalone}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta}
+
+\begin{document}
+    \begin{tikzpicture}
+        \begin{axis}[
+            width=10cm, height=7cm,
+            axis lines = left,
+            xlabel = {Tempo ($t$)},
+        ylabel = {Saída ($y$)},
+        xmin=0, xmax=10,
+        ymin=0, ymax=1.3,
+        % Definindo os pontos específicos no eixo Y
+        ytick={0.1, 1},
+        yticklabels={$y(0)$, $y(\infty)$},
+        % Definindo os pontos específicos no eixo X
+        extra x ticks={1.5, 5.5},
+        extra x tick labels={$\theta$, $\theta + \tau$},
+        label style={font=\small},
+        tick label style={font=\small}
+            ]
+            % Curva de resposta do processo (ajustada para começar em y(0)=0.1)
+            \addplot [domain=0:10, samples=100, thick, blue] {0.9/(1+exp(-(x-3.5))) + 0.1};
+
+            % Reta tangente no ponto de inflexão
+            % A reta cruza o eixo X em theta e o patamar y(inf) em theta + tau
+            \addplot [domain=1.5:5.5, dashed, red, thick] {0.225*x - 0.2375};
+
+            % Linhas auxiliares horizontais para y(0) e y(inf)
+            \draw [dotted, gray] (0, 0.1) -- (3.5, 0.1);
+            \draw [dashed, gray] (0, 1) -- (5.5, 1);
+
+            % Linha auxiliar vertical para o limite de tau
+            \draw [dashed, gray] (5.5, 0) -- (5.5, 1);
+
+            % Setas de indicação para os parâmetros de tempo
+            \draw [{Stealth}-{Stealth}, black, thick] (0, -0.1) -- (1.5, -0.1) node[midway, below] {$\theta$};
+            \draw [{Stealth}-{Stealth}, black, thick] (1.5, -0.1) -- (5.5, -0.1) node[midway, below] {$\tau$};
+
+            % Identificação do Ganho K (diferença entre inf e 0)
+            \draw [{Stealth}-{Stealth}, forestgreen!60!black, thick] (9.5, 0.1) -- (9.5, 1) node[midway, right] {$K$};
+
+            % Legendas simples
+            \node[blue, anchor=west] at (axis cs:6.5, 0.4) {Resposta $y(t)$};
+            \node[red, anchor=south, rotate=25] at (axis cs:3, 0.45) {\scriptsize Tangente};
+
+        \end{axis}
+    \end{tikzpicture}
+\end{document}

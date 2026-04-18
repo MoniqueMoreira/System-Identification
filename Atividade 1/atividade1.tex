@@ -1,0 +1,634 @@
+\documentclass[12pt,a4paper]{article}
+
+% ── Pacotes ─────────────────────────────────────────────────────────────────
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{siunitx}
+\usepackage{lmodern}
+\usepackage{setspace}
+\usepackage{indentfirst}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta}
+
+\usepackage{pgffor} % Certifique-se de ter este pacote no preâmbulo
+
+% -------------------- MARGENS --------------------
+\geometry{
+    a4paper,
+    top=2.5cm,
+    bottom=2.5cm,
+    left=3cm,
+    right=2cm
+}
+
+% -------------------- ESPAÇAMENTO --------------------
+\onehalfspacing
+\setlength{\parindent}{1.25cm}
+
+
+% -------------------- INÍCIO DO DOCUMENTO --------------------
+\begin{document}
+
+% -------------------- CAPA --------------------
+    \begin{titlepage}
+        \centering
+
+        \textbf{UNIVERSIDADE FEDERAL DE ALAGOAS} \\
+        \textbf{ENGENHARIA DE COMPUTAÇÃO} \\[4cm]
+
+        {\fontsize{18}{20}\selectfont
+        Identificação de sistemas utilizando métodos determinísticos}\\[1cm]
+
+        \rule{10cm}{0.4pt} \\[1cm]
+
+        {\fontsize{12}{14}\selectfont
+        Laboratório 1}\\[5cm]
+
+        Kleber Vasconcelos \\
+        Monique Moreira Moraes \\[4cm]
+
+        \vfill
+
+        Maceió - AL \\
+        \the\year
+
+    \end{titlepage}
+
+% -------------------- CONTRA-CAPA (FOLHA DE ROSTO) --------------------
+    \begin{titlepage}
+        \centering
+
+        Kleber Vasconcelos \\
+        Monique Moreira Moraes \\[6cm]
+
+        {\fontsize{14}{16}\selectfont
+        Identificação de sistemas utilizando métodos determinísticos}\\[10cm]
+
+        \begin{flushright}
+            \begin{minipage}{0.55\textwidth}
+                Relatório apresentado à Universidade Federal de Alagoas,
+                como requisito parcial da disciplina de Sistemas de Controle,
+                do curso de Engenharia de Computação.\\[0.5cm]
+
+                Professor: Ícaro Bezerra Queiroz de Araújo
+            \end{minipage}
+        \end{flushright}
+
+        \vfill
+
+        Maceió - AL \\
+        \the\year
+
+    \end{titlepage}
+
+% ════════════════════════════════════════════════════════════════════════════
+    \section{Introdução}
+
+    A identificação de sistemas é um passo fundamental para a simulação e o controle de processos desconhecidos ou complexos. Ela funciona como a ponte entre o comportamento físico de um processo e a sua representação matemática, sendo a ferramenta essencial para extrair um modelo funcional a partir de dados experimentais de entrada e saída.
+
+    Nesta atividade, seis conjuntos de dados experimentais foram submetidos a cinco métodos clássicos de identificação — Ziegler-Nichols, Hägglund, Smith (1ª e 2ª ordem), Sundaresan \& Krishnaswamy e Mollenkamp — considerando em todos os casos uma excitação por degrau unitário na entrada. Os modelos estimados são avaliados por meio de quatro critérios de desempenho: Erro Médio Quadrático (MSE), Integral do Módulo do Erro (IAE), Integral dos Erros ao Quadrado (ISE) e Integral do Módulo do Erro ponderado pelo Tempo (ITAE).
+
+% ════════════════════════════════════════════════════════════════════════════
+    \section{Modelos Matemáticos}
+
+    \subsection{Modelo de Primeira Ordem com Tempo Morto (FOPDT)}
+
+    O modelo FOPDT (\textit{First Order Plus Dead Time}) é o mais utilizado na identificação de processos industriais. Sua função de transferência é:
+
+    \begin{equation}
+        G(s) = \frac{K\, e^{-\theta s}}{\tau s + 1}
+        \label{eq:fopdt}
+    \end{equation}
+
+    \noindent onde $K$ é o ganho estático, $\tau$ a constante de tempo e $\theta$ o tempo morto (atraso de transporte).
+
+    \subsection{Modelo de Segunda Ordem com Tempo Morto (SOPDT)}
+
+    O modelo SOPDT estende o FOPDT incluindo um segundo polo e o fator de amortecimento $\zeta$:
+
+    \begin{equation}
+        G(s) = \frac{K\, e^{-\theta s}}{\tau^2 s^2 + 2\zeta\tau s + 1}
+        \label{eq:sopdt}
+    \end{equation}
+
+    \noindent Para $\zeta < 1$ o sistema é subamortecido (resposta oscilatória); para $\zeta = 1$, criticamente amortecido; e para $\zeta > 1$, superamortecido.
+
+% ════════════════════════════════════════════════════════════════════════════
+    \section{Métodos de Identificação}
+
+    \subsection{Ziegler-Nichols}
+
+    O método de Ziegler-Nichols~(1942) para identificação por resposta ao degrau baseia-se na construção da tangente no ponto de inflexão da curva de resposta. Os passos são:
+
+
+    \subsubsection*{1. Cálculo do Ganho Estático ($K$)}
+    O ganho representa a sensibilidade do sistema em regime permanente. Sendo $A$ a amplitude do degrau de entrada, $y_0$ o valor inicial e $y_\infty$ o valor de regime:
+
+    $$K = \frac{\Delta y}{\Delta u} = \frac{y_\infty - y_0}{A}$$
+
+    \subsubsection*{2. Identificação do Ponto de Inflexão ($P_i$)}
+    O ponto de inflexão ocorre onde a taxa de variação da saída é máxima, ou seja, onde a aceleração do sistema é nula:
+
+    \begin{itemize}
+    \item \textbf{Velocidade:} $v(t) = \frac{dy}{dt}$
+
+
+    \item \textbf{Aceleração:} $a(t) = \frac{d^2y}{dt^2}$
+
+
+    \end{itemize}
+    O ponto $(t_{inf}, y_{inf})$ é definido tal que:
+
+    $$\left. \frac{d^2y}{dt^2} \right|_{t=t_{inf}} = 0 \quad \text{e} \quad R = \max \left( \frac{dy}{dt} \right)$$
+
+    Onde $R$ é a \textbf{taxa de reação} (inclinação máxima).
+
+    \subsubsection*{3. Equação da Reta Tangente}
+    A reta tangente ao ponto de inflexão é dada pela equação:
+
+    $$y_{tan}(t) - y_{inf} = R \cdot (t - t_{inf})$$
+
+    Isolando $y_{tan}(t)$:
+
+    $$y_{tan}(t) = R \cdot (t - t_{inf}) + y_{inf}$$
+
+    \subsubsection*{4. Determinação do Tempo Morto ($\theta$)}
+    O tempo morto (ou atraso de transporte) é o instante em que a reta tangente intercepta o nível inicial $y_0$. Definindo $y_{tan}(\theta) = y_0$:
+
+    $$y_0 = R \cdot (\theta - t_{inf}) + y_{inf}$$
+
+    $$\theta - t_{inf} = \frac{y_0 - y_{inf}}{R}$$
+
+    $$\theta = t_{inf} - \frac{y_{inf} - y_0}{R}$$
+
+    \subsubsection*{5. Determinação da Constante de Tempo ($\tau$)}
+    A constante de tempo é o intervalo necessário para que a resposta atinja o valor final, partindo de $\theta$, seguindo a inclinação $R$. Primeiro, calculamos o tempo final $t_2$ onde $y_{tan}(t_2) = y_\infty$:
+
+    $$y_\infty = R \cdot (t_2 - t_{inf}) + y_{inf}$$
+
+    $$t_2 = t_{inf} + \frac{y_\infty - y_{inf}}{R}$$
+
+    A constante de tempo $\tau$ é então a diferença entre esses dois marcos temporais:
+
+    $$\tau = t_2 - \theta$$
+
+
+
+    O método é simples, porém sensível a ruído, pois depende do cálculo numérico de derivadas.
+
+    \begin{tikzpicture}
+        \begin{axis}[
+            width=10cm, height=7cm,
+            axis lines = left,
+            xlabel = {Tempo ($t$)},
+        ylabel = {Saída ($y$)},
+        xmin=0, xmax=10,
+        ymin=0, ymax=1.3,
+        xtick=\empty, ytick={1},
+        yticklabels={$K$},
+        extra x ticks={1.5, 5.5},
+        extra x tick labels={$\theta$, $\theta + \tau$},
+        ]
+            % Curva de resposta do processo (Sigmoide)
+            \addplot [domain=0:10, samples=100, thick, blue] {1/(1+exp(-(x-3.5)))};
+
+            % Reta tangente no ponto de inflexão
+            \addplot [domain=0.8:6.5, dashed, red, thick] {0.25*x - 0.375};
+
+            % Projeções tracejadas
+            \draw [dashed, gray] (1.5,0) -- (1.5, 0.2) node[pos=0.5, left] {};
+            \draw [dashed, gray] (0,1) -- (5.5, 1);
+            \draw [dashed, gray] (5.5,0) -- (5.5, 1);
+
+            % Setas de indicação para Theta (Atraso) e Tau (Constante)
+            \draw [{Stealth}-{Stealth}, black, thick] (0, -0.1) -- (1.5, -0.1) node[midway, below] {$\theta$};
+            \draw [{Stealth}-{Stealth}, black, thick] (1.5, -0.1) -- (5.5, -0.1) node[midway, below] {$\tau$};
+
+            % Rótulos de auxílio
+            \node[blue, anchor=west] at (axis cs:7, 0.5) {Processo $y(t)$};
+            \node[red, anchor=south] at (axis cs:4, 1) {Tangente};
+        \end{axis}
+    \end{tikzpicture}
+
+    \subsection{Hägglund}
+
+    O método de Hägglund~(1991) combina a tangente de Ziegler-Nichols para estimar $\theta$ com o tempo em que a resposta atinge 63,2\% do valor final para calcular $\tau$:
+
+    \begin{enumerate}
+        \item Determinar $\theta$ pelo método de Ziegler-Nichols (tangente no ponto de inflexão).
+        \item Encontrar $t_{63}$, o instante em que $y(t_{63}) = y(0) + 0{,}632\,[y(\infty)-y(0)]$.
+        \item Calcular a constante de tempo:
+        \begin{equation}
+            \tau = t_{63} - \theta
+        \end{equation}
+    \end{enumerate}
+
+    A combinação melhora a estimativa de $\tau$ nos casos em que o ponto de inflexão é de difícil determinação.
+
+    \begin{tikzpicture}
+        \begin{axis}[
+            width=11cm, height=7.5cm,
+            axis lines = left,
+            xlabel = {Tempo ($t$)},
+        ylabel = {Saída ($y$)},
+        xmin=0, xmax=8, % Reduzi o range do eixo X
+        ymin=0, ymax=1.3,
+        ytick={0.1, 0.668, 1},
+        yticklabels={$y_0$, $0.632(y_{\infty}-y_0)$, $y_{\infty}$},
+        xtick={1.5, 3.5}, % t63 agora em 3.5 (theta=1.5 + tau=2)
+        xticklabels={$\theta$, $t_{63}$},
+        label style={font=\small},
+        ]
+            % Curva do Processo (Reduzi tau de 5 para 2 para puxar t63 para a esquerda)
+            \addplot [domain=1.5:8, samples=100, thick, blue] {0.9*(1-exp(-(x-1.5)/2)) + 0.1};
+            \addplot [domain=0:1.5, thick, blue] {0.1};
+
+            % Reta Tangente (Ajustada para a nova inclinação)
+            \addplot [domain=1.5:4, dashed, red, thick] {0.45*x - 0.675};
+
+            % Ponto t63 (Calculado em t = theta + tau = 1.5 + 2 = 3.5)
+            \coordinate (T63) at (3.5, 0.668);
+            \filldraw [orange] (T63) circle (2pt) node[right, xshift=2pt] {$y(t_{63})$};
+
+            % Linhas auxiliares pontilhadas para o eixo
+            \draw [dotted, orange, thick] (3.5, 0) -- (3.5, 0.668);
+            \draw [dotted, orange, thick] (0, 0.668) -- (3.5, 0.668);
+
+            % Linhas de regime (y0 e y_inf)
+            \draw [dashed, gray] (0, 0.1) -- (8, 0.1);
+            \draw [dashed, gray] (0, 1) -- (8, 1);
+
+            % Indicadores de Theta e Tau
+            \draw [{Stealth}-{Stealth}, thick, brown] (1.5, 0.0) -- (3.5, 0) node[midway, above] {$\tau$};
+            \draw [{Stealth}-{Stealth}, thick, black] (0, -0.1) -- (1.5, -0.1) node[midway, below] {$\theta$};
+
+            % Seta de Ganho K
+            \draw [{Stealth}-{Stealth}, black] (7.5, 0.1) -- (7.5, 1) node[midway, right] {$K$};
+
+        \end{axis}
+    \end{tikzpicture}
+
+
+    \subsection{Smith — 1ª Ordem}
+
+    O método de Smith~(1985) para sistemas de primeira ordem utiliza dois pontos percentuais da curva de resposta, evitando o cálculo de derivadas:
+
+    \begin{enumerate}
+        \item Calcular $t_1$ e $t_2$, instantes em que a resposta atinge 28,3\% e 63,2\% do valor final, respectivamente.
+        \item Estimar a constante de tempo:
+        \begin{equation}
+            \tau = 1{,}5\,(t_2 - t_1)
+        \end{equation}
+        \item Estimar o tempo morto:
+        \begin{equation}
+            \theta = t_2 - \tau
+        \end{equation}
+    \end{enumerate}
+
+    A escolha de 28,3\% e 63,2\% decorre da propriedade analítica da resposta ao degrau do modelo FOPDT, tornando o método inerentemente mais robusto a ruído do que os baseados em tangentes.
+
+
+    \begin{tikzpicture}
+    \begin{axis}[
+            width=11cm, height=7.5cm,
+            axis lines = left,
+            xlabel = {Tempo ($t$)},
+            ylabel = {Saída ($y$)},
+            xmin=0, xmax=8,
+            ymin=0, ymax=1.3,
+            ytick={0.1, 0.355, 0.668, 1},
+            yticklabels={$y_0$, $y_{28\%}$, $y_{63\%}$, $y_{\infty}$},
+            xtick={1.5, 2.17, 3.5},
+            xticklabels={$\theta$, $t_{1}$, $t_{2}$},
+            label style={font=\small},
+        ]
+            % Curva do Processo (FOPDT: theta=1.5, tau=2)
+            \addplot [domain=1.5:8, samples=100, thick, blue] {0.9*(1-exp(-(x-1.5)/2)) + 0.1};
+            \addplot [domain=0:1.5, thick, blue] {0.1};
+
+            % Ponto t1 (28.3%) -> t1 = theta + 0.33*tau = 1.5 + 0.66 = 2.16
+            \coordinate (T28) at (2.17, 0.355);
+            \filldraw [purple] (T28) circle (2pt) node[above left] {$y(t_1)$};
+            \draw [dotted, purple, thick] (2.17, 0) -- (2.17, 0.355);
+            \draw [dotted, purple, thick] (0, 0.355) -- (2.17, 0.355);
+
+            % Ponto t2 (63.2%) -> t2 = theta + tau = 1.5 + 2 = 3.5
+            \coordinate (T63) at (3.5, 0.668);
+            \filldraw [orange] (T63) circle (2pt) node[right, xshift=2pt] {$y(t_2)$};
+            \draw [dotted, orange, thick] (3.5, 0) -- (3.5, 0.668);
+            \draw [dotted, orange, thick] (0, 0.668) -- (3.5, 0.668);
+
+            % Linhas de regime
+            \draw [dashed, gray] (0, 0.1) -- (8, 0.1);
+            \draw [dashed, gray] (0, 1) -- (8, 1);
+
+            % Indicadores de Cálculo do Smith
+            \draw [{Stealth}-{Stealth}, brown, thick] (2.17, 0) -- (3.5, 0) node[midway, above, font=\tiny] {$\Delta t = t_2 - t_1$};
+
+        \end{axis}
+    \end{tikzpicture}
+
+
+    \subsection{Smith — 2ª Ordem}
+
+    Para sistemas de segunda ordem, Smith propõe o uso de uma tabela de referência que relaciona a razão de tempos percentuais ao fator de amortecimento $\zeta$. O procedimento é:
+
+    \begin{enumerate}
+        \item Estimar o tempo morto $\theta$ como o instante em que a resposta ultrapassa 5\% do valor final.
+        \item Determinar $t_{20}$ e $t_{60}$, os tempos em que a resposta dinâmica (subtraído $\theta$) atinge 20\% e 60\%.
+        \item Calcular o índice de forma:
+        \begin{equation}
+            \psi = \frac{t_{20} - \theta}{t_{60} - \theta}
+        \end{equation}
+        \item Consultar (ou interpolar) a tabela de Smith para obter $\zeta$ e $t_{60}/\tau$.
+        \item Calcular $\tau$:
+        \begin{equation}
+            \tau = \frac{t_{60} - \theta}{(t_{60}/\tau)_{\text{tabela}}}
+        \end{equation}
+    \end{enumerate}
+
+    A tabela é gerada numericamente simulando a resposta ao degrau do modelo SOPDT para diferentes valores de $\zeta \in [0{,}1;\; 5{,}0]$.
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.5\textwidth]{C:/Users/moniq/Documents/SystemIdentification/Atividade 1/smith_2_ordem}
+        \caption{Smith 2 Ordem}
+        \label{fig:smith_2_ordem}
+    \end{figure}
+
+    \subsection{Sundaresan \& Krishnaswamy}
+
+    O método de Sundaresan \& Krishnaswamy~(1978) utiliza os tempos em que a resposta atinge 35,3\% e 85,3\% do valor final. Esses pontos foram selecionados para minimizar o efeito do tempo morto nas estimativas:
+
+    \begin{align}
+        \tau   &= 0{,}67\,(t_2 - t_1) \label{eq:sk_tau} \\
+        \theta &= 1{,}3\,t_1 - 0{,}29\,t_2 \label{eq:sk_theta}
+    \end{align}
+
+    \noindent onde $t_1$ e $t_2$ correspondem a 35,3\% e 85,3\%, respectivamente. O método tende a produzir estimativas mais precisas quando o tempo morto é significativo em relação à constante de tempo.
+
+    \begin{tikzpicture}
+        \begin{axis}[
+            width=11cm, height=8cm,
+            axis lines = left,
+            xlabel = {Tempo ($t$)},
+            ylabel = {Saída ($y$)},
+            xmin=0, xmax=10,
+            ymin=0, ymax=1.3,
+            ytick={0.1, 0.417, 0.867, 1},
+            yticklabels={$y_0$, $y_{35.3\%}$, $y_{85.3\%}$, $y_{\infty}$},
+            xtick={3.0, 5.5},
+            xticklabels={$t_1$, $t_2$},
+            label style={font=\small},
+            tick label style={font=\tiny}
+        ]
+            % Curva de resposta real do processo
+            \addplot [domain=0:10, samples=100, thick, blue] {0.9/(1+exp(-(x-3.8))) + 0.1};
+
+            % Marcação do ponto t1 (35.3%)
+            \draw [dashed, gray] (0, 0.417) -- (3, 0.417) -- (3, 0);
+            \node[circle, fill=red, inner sep=1.5pt] at (axis cs:3, 0.417) {};
+
+            % Marcação do ponto t2 (85.3%)
+            \draw [dashed, gray] (0, 0.867) -- (5.5, 0.867) -- (5.5, 0);
+            \node[circle, fill=red, inner sep=1.5pt] at (axis cs:5.5, 0.867) {};
+
+            % Indicação do Ganho K
+            \draw [{Stealth}-{Stealth}, black] (9.5, 0.1) -- (9.5, 1.0) node[midway, right] {$K = \frac{y_{\infty} - y_0}{A}$};
+
+            % Notas sobre as fórmulas do código
+            \node[anchor=north west, draw, fill=white, font=\scriptsize] at (axis cs:0.5, 1.25) {
+                $\begin{aligned}
+                    \tau &= 0.67(t_2 - t_1) \\
+                    \theta &= 1.3t_1 - 0.29t_2
+                \end{aligned}$
+            };
+
+            \node[blue] at (axis cs:8, 0.6) {Resposta do Sistema};
+        \end{axis}
+    \end{tikzpicture}
+
+
+    \subsection{Mollenkamp}
+
+    O método de Mollenkamp~(1984) identifica diretamente um modelo de segunda ordem a partir de três pontos percentuais da resposta: 15\%, 45\% e 75\%. O procedimento é:
+
+    \begin{enumerate}
+        \item Calcular o índice auxiliar:
+        \begin{equation}
+            x = \frac{t_2 - t_1}{t_3 - t_1}
+        \end{equation}
+        onde $t_1$, $t_2$ e $t_3$ correspondem a 15\%, 45\% e 75\%.
+
+        \item Estimar o fator de amortecimento:
+        \begin{equation}
+            \zeta = \frac{0{,}0805 - 5{,}547\,(0{,}475 - x)^2}{x - 0{,}356}
+        \end{equation}
+
+        \item Calcular a frequência natural:
+        \begin{equation}
+            \omega_n = \frac{f_2}{t_3 - t_1}, \qquad
+            f_2 = \begin{cases}
+                      0{,}708 \cdot 2{,}811^\zeta & \zeta < 1 \\
+                      2{,}6\zeta - 0{,}60          & \zeta \geq 1
+            \end{cases}
+        \end{equation}
+
+        \item Calcular $\tau = 1/\omega_n$ e o tempo morto:
+        \begin{equation}
+            \theta = t_2 - \frac{f_3}{\omega_n}, \qquad f_3 = 0{,}922 \cdot 1{,}66^\zeta
+        \end{equation}
+    \end{enumerate}
+
+
+    \begin{tikzpicture}
+        \begin{axis}[
+            width=11cm, height=8cm,
+            axis lines = left,
+            xlabel = {Tempo ($t$)},
+            ylabel = {Saída ($y$)},
+            xmin=0, xmax=10,
+            ymin=0, ymax=1.3,
+            ytick={0.1, 0.235, 0.505, 0.775, 1},
+            yticklabels={$y_0$, $y_{15\%}$, $y_{45\%}$, $y_{75\%}$, $y_{\infty}$},
+            xtick={1.8, 3.2, 5.2},
+            xticklabels={$t_1$, $t_2$, $t_3$},
+            label style={font=\small},
+            tick label style={font=\tiny},
+            grid=none
+        ]
+            % Curva de resposta (ajustada para representar os pontos do código)
+            \addplot [domain=0:10, samples=100, thick, blue] {0.9/(1+exp(-(x-3.5))) + 0.1};
+
+            % Ponto t1 - 15%
+            \draw [dashed, gray] (0, 0.235) -- (1.8, 0.235) -- (1.8, 0);
+            \node[circle, fill=orange, inner sep=1.2pt] at (axis cs:1.8, 0.235) {};
+
+            % Ponto t2 - 45%
+            \draw [dashed, gray] (0, 0.505) -- (3.2, 0.505) -- (3.2, 0);
+            \node[circle, fill=orange, inner sep=1.2pt] at (axis cs:3.2, 0.505) {};
+
+            % Ponto t3 - 75%
+            \draw [dashed, gray] (0, 0.775) -- (5.2, 0.775) -- (5.2, 0);
+            \node[circle, fill=orange, inner sep=1.2pt] at (axis cs:5.2, 0.775) {};
+
+            % Indicação do Ganho K
+            \draw [{Stealth}-{Stealth}, black] (9.5, 0.1) -- (9.5, 1.0) node[midway, right] {$K$};
+
+            % Caixa com as equações principais de Mollenkamp
+            \node[anchor=north west, draw, fill=yellow!5, font=\tiny] at (axis cs:0.5, 1.25) {
+                $\begin{aligned}
+                    x &= \frac{t_2 - t_1}{t_3 - t_1} \\
+                    \zeta &= \frac{0.0805 - 5.547(0.475 - x)^2}{x - 0.356} \\
+                    \tau &= \frac{1}{\omega_n} \quad \theta = t_2 - \frac{f_3}{\omega_n}
+                \end{aligned}$
+            };
+
+            \node[blue, font=\scriptsize] at (axis cs:8, 0.8) {Resposta $y(t)$};
+        \end{axis}
+    \end{tikzpicture}
+
+
+% ════════════════════════════════════════════════════════════════════════════
+    \section{Critérios de Avaliação}
+
+    A qualidade de cada modelo identificado é avaliada calculando o erro $e(t) = y_{\text{real}}(t) - y_{\text{modelo}}(t)$ ao longo do tempo e aplicando as seguintes métricas:
+
+    \begin{align}
+        \text{MSE}  &= \frac{1}{N}\sum_{k=1}^{N} e_k^2
+        \label{eq:mse} \\[4pt]
+        \text{IAE}  &= \int_0^{T} |e(t)|\,dt
+        \label{eq:iae} \\[4pt]
+        \text{ISE}  &= \int_0^{T} e^2(t)\,dt
+        \label{eq:ise} \\[4pt]
+        \text{ITAE} &= \int_0^{T} t\,|e(t)|\,dt
+        \label{eq:itae}
+    \end{align}
+
+    \noindent O MSE penaliza erros grandes de forma quadrática; o IAE integra o módulo do erro igualmente ao longo do tempo; o ISE também penaliza erros grandes, mas é mais sensível a picos; e o ITAE penaliza erros persistentes em $t$ elevado, tornando-o o critério mais exigente quanto ao regime permanente.
+
+    Em todos os critérios, \textbf{valores menores indicam melhor ajuste}.
+
+% ════════════════════════════════════════════════════════════════════════════
+    \newpage
+    \section{Resultados}
+
+    \subsection{Conjuntos de Dados — Visualização}
+
+    Para cada conjunto de dados, são apresentados: (i) o sinal bruto e o sinal filtrado, (ii) a comparação entre a curva real e cada modelo identificado, e (iii) os critérios de erro por método.
+
+
+    \foreach \i in {1,...,6} {
+        \subsubsection{Conjunto \i}
+
+        A primeira etapa da análise consistiu no tratamento dos dados obtidos experimentalmente. A Figura \ref{fig:c\i_dados} apresenta a comparação entre o sinal bruto e o sinal após a aplicação do filtro.
+
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=0.85\textwidth]{figuras/conjunto\i_dados.png}
+            \caption{Conjunto \i — Dados experimentais (bruto e filtrado).}
+            \label{fig:c\i_dados}
+        \end{figure}
+
+        A partir dos dados filtrados, procedeu-se à identificação dos modelos. A Figura \ref{fig:c\i_metodos} ilustra o comportamento temporal de cada modelo em relação à resposta real do sistema.
+
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=\textwidth]{figuras/conjunto\i_metodos.png}
+            \caption{Conjunto \i — Comparação entre os modelos identificados.}
+            \label{fig:c\i_metodos}
+        \end{figure}
+
+        A Figura \ref{fig:c\i_erros} apresenta o desempenho comparativo dos métodos com foco nos critérios de erro integral.
+
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=\textwidth]{figuras/conjunto\i_erros.png}
+            \caption{Conjunto \i — Critérios de erro por método.}
+            \label{fig:c\i_erros}
+        \end{figure}
+
+        Por fim, os parâmetros identificados e os índices de erro estão consolidados na tabela abaixo.
+
+        \begin{table}[H]
+            \centering
+            \caption{Conjunto \i --- Parâmetros identificados e critérios de avaliação.}
+            \begin{minipage}{0.48\textwidth}
+                \centering
+                \small
+                \input{tabela_parametros_conjunto\i}
+            \end{minipage}
+            \hfill
+            \begin{minipage}{0.48\textwidth}
+                \centering
+                \small
+                \input{tabela_erros_conjunto\i}
+            \end{minipage}
+        \end{table}
+
+        \clearpage % Opcional: força uma quebra de página para o próximo conjunto não amontoar
+    }
+
+
+    \section{Análise de Resultados}
+    Com base nos ensaios realizados e nos dados de erro obtidos para os seis diferentes conjuntos de teste, procedeu-se à análise comparativa dos métodos de sintonia. O desempenho foi avaliado através dos critérios de erro integral (ISE, IAE, ITAE) e do erro quadrático médio (MSE).
+
+    \subsection{Comparativo de Precisão e Estabilidade}
+    A análise dos dados revela que o método \textbf{Sundaresan} apresenta a maior consistência em termos de precisão inicial e estabilidade. No Conjunto 1, o método obteve um dos menores índices de erro temporal (ITAE: 0.001)  e manteve a liderança em precisão absoluta no Conjunto 3, superando os demais métodos em todos os critérios avaliados (ISE: 0.026, IAE: 0.381, ITAE: 1.203).
+
+    Em contrapartida, o método de \textbf{Mollenkamp} demonstrou um comportamento adaptativo conforme a evolução dos conjuntos de teste:
+
+    \begin{itemize}
+        \item Inicialmente, apresentou o desempenho menos satisfatório no Conjunto 1, com o maior valor de ITAE registrado (0.019) entre os modelos avaliados.
+        \item No entanto, atingiu a máxima eficiência nos Conjuntos 4, 5 e 6, onde registrou os menores erros residuais de todo o estudo, com um ITAE de apenas 0.004 no cenário final.
+    \end{itemize}
+
+    \subsection{Desempenho dos Métodos Clássicos e de Smith}
+
+    Os modelos de \textbf{Smith ($1^{a}$ e $2^{a}$ Ordem)} e \textbf{Hägglund} apresentaram resultados equilibrados, com forte convergência no Conjunto 6. Notou-se, porém, que no Conjunto 2 o modelo de \textbf{Smith\_1ª Ordem} foi significativamente mais eficaz na redução do erro integral (ISE: 0.077)  em comparação ao modelo de \textbf{Smith\_2ª Ordem} (ISE: 12.434).
+
+    O método de \textbf{Ziegler-Nichols} mostrou-se o menos adequado para os sistemas testados. Sua aplicação resultou em desvios elevados em quase todos os cenários, com destaque para a instabilidade observada no Conjunto 2, onde os índices de erro foram ordens de magnitude superiores aos métodos concorrentes, atingindo um ITAE de 355.854.
+
+    \section{Conclusão}
+
+    A análise comparativa dos seis conjuntos de dados permite concluir que a escolha do método de sintonia impacta diretamente a eficiência do controle, sendo o método de \textbf{Sundaresan} a opção mais equilibrada para sistemas de propósito geral. Sua robustez é evidenciada pela baixa variância dos índices de erro ao longo de diferentes cenários, mantendo-se consistentemente entre os desempenhos mais estáveis.
+
+    Por outro lado, quando o objetivo é a otimização de alta performance e sintonia fina, o método de \textbf{Mollenkamp} demonstra superioridade técnica. Embora apresente maior erro em estágios iniciais , ele alcança os menores valores residuais nos conjuntos de dados finais, chegando a resultados de erro praticamente nulos.
+
+    Finalmente, observa-se uma clara limitação técnica no método de \textbf{Ziegler-Nichols} para os modelos estudados. Devido ao elevado erro residual acumulado e à grande discrepância nos valores de ITAE e ISE em comparação aos métodos modernos, sua aplicação não é recomendada para estes casos específicos, uma vez que compromete a precisão e a estabilidade do sistema.
+
+
+\section{Referências}
+
+    BOMFIM JUNIOR, Florisvaldo Cardozo.
+    Modelagem de funções de transferência de plantas industriais em malha aberta e fechada utilizando algoritmos genéticos.
+    2017. Dissertação (Mestrado em Engenharia Elétrica) – Universidade Federal de Uberlândia, Uberlândia, 2017.
+    Disponível em: \url{https://repositorio.ufu.br/handle/123456789/20410}.
+    Acesso em: 18 abr. 2026. :contentReference[oaicite:0]{index=0}\\ [0.1cm]
+
+    SEBORG, Dale E.; EDGAR, Thomas F.; MELLICHAMP, Duncan A.; DOYLE, Francis J.
+    Process dynamics and control. 3. ed. Hoboken: John Wiley \& Sons, 2010.
+    Disponível em: \\ [0.1cm]
+
+    WOLFRAM COMMUNITY.
+    System identification discussion.
+    Disponível em: \url{https://community.wolfram.com/groups/-/m/t/3118755}.
+    Acesso em: 18 abr. 2026. \\ [0.1cm]
+
+    ARCHELA, Alex.
+    Técnicas de modelagem, estimação de parâmetros e controle embarcado aplicados em veículos elétricos com trações traseiras independentes.
+    2019. 167 f. Dissertação (Mestrado em Engenharia Elétrica) – Universidade Estadual de Londrina, Londrina, 2019.
+    Disponível em: \url{https://pos.uel.br/meel/wp-content/uploads/2024/04/2019-Alex_Archela.pdf}.
+    Acesso em: 18 abr. 2026.
+
+\end{document}

@@ -1,0 +1,50 @@
+\documentclass{standalone}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta, backgrounds}
+
+\begin{document}
+    \begin{tikzpicture}
+        \begin{axis}[
+            width=12cm, height=8cm,
+            axis lines = left,
+            xlabel = {Tempo ($t$)},
+        ylabel = {Saída ($y$)},
+        xmin=0, xmax=10,
+        ymin=0, ymax=1.2,
+        ytick={0.1, 0.28, 0.64, 1.0},
+        yticklabels={$y_0$, $y_{20\%}$, $y_{60\%}$, $y_{\infty}$},
+        xtick={1.2, 2.5, 5.0},
+        xticklabels={$\theta_{est}$, $t_{20}$, $t_{60}$},
+        grid=none,
+        ]
+            % Curva de Segunda Ordem Subamortecida (exemplo zeta = 0.7)
+            % theta=1.2, tau=1.5, zeta=0.7
+            \addplot [domain=1.2:10, samples=100, thick, blue]
+            {1 - exp(-(x-1.2)/1.5)*(cos(deg(sqrt(1-0.7^2)*(x-1.2)/1.5)) + (0.7/sqrt(1-0.7^2))*sin(deg(sqrt(1-0.7^2)*(x-1.2)/1.5)) )*0.9 + 0.1};
+            \addplot [domain=0:1.2, thick, blue] {0.1};
+
+            % Marcação do Atraso Estimado (0.05% conforme seu código)
+            \draw [dashed, red, thick] (1.2, 0) -- (1.2, 1.1) node[above, font=\tiny] {Início Dinâmico};
+
+            % Pontos t20 e t60
+            \filldraw [black] (2.5, 0.28) circle (1.5pt);
+            \filldraw [black] (5.0, 0.64) circle (1.5pt);
+
+            % Linhas auxiliares
+            \draw [dotted, gray] (2.5, 0) -- (2.5, 0.28);
+            \draw [dotted, gray] (5.0, 0) -- (5.0, 0.64);
+            \draw [dashed, gray] (0, 1.0) -- (10, 1.0);
+
+            % Representação do Psi (t20_dinamico / t60_dinamico)
+            \draw [{Stealth}-{Stealth}, orange, thick] (1.2, 1.1) -- (2.5, 1.1) node[midway, above, font=\tiny] {$t_{20d}$};
+            \draw [{Stealth}-{Stealth}, orange, thick] (1.2, -0.15) -- (5.0, -0.15) node[midway, below, font=\tiny] {$t_{60d}$};
+
+            \node[draw, fill=white, font=\tiny] at (axis cs: 8, 0.3) {$\psi = \frac{t_{20d}}{t_{60d}} \rightarrow \text{Tabela} \rightarrow \zeta, \tau$};
+
+            % Seta do Atraso
+            \draw [{Stealth}-{Stealth}, black] (0, -0.15) -- (1.2, -0.15) node[midway, below] {$\theta$};
+
+        \end{axis}
+    \end{tikzpicture}
+\end{document}
